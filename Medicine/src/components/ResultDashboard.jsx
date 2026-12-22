@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { Download, Eye, EyeOff, ScanLine, ShieldCheck } from 'lucide-react'
 
+import useLanguage from '../context/useLanguage.js'
+import { formatLocalizedDate } from '../utils/localize.js'
 import Button from './Button.jsx'
 import BackButton from './BackButton.jsx'
 import Card from './Card.jsx'
@@ -11,36 +13,37 @@ import SectionHeader from './SectionHeader.jsx'
 
 const statusStyles = {
   success: {
-    label: 'Successful',
+    labelKey: 'result.status.success',
     badge: 'bg-emerald-400/10 text-emerald-300 ring-emerald-400/25',
   },
   processed: {
-    label: 'Processed',
+    labelKey: 'result.status.processed',
     badge: 'bg-emerald-400/10 text-emerald-300 ring-emerald-400/25',
   },
   low_confidence: {
-    label: 'Low confidence',
+    labelKey: 'result.status.low_confidence',
     badge: 'bg-amber-400/10 text-amber-300 ring-amber-400/25',
   },
   pending: {
-    label: 'Pending',
+    labelKey: 'result.status.pending',
     badge: 'bg-amber-400/10 text-amber-300 ring-amber-400/25',
   },
   reading: {
-    label: 'Reading',
+    labelKey: 'result.status.reading',
     badge: 'bg-amber-400/10 text-amber-300 ring-amber-400/25',
   },
   uncertain: {
-    label: 'Uncertain',
+    labelKey: 'result.status.uncertain',
     badge: 'bg-rose-400/10 text-rose-300 ring-rose-400/25',
   },
   failed: {
-    label: 'Failed',
+    labelKey: 'result.status.failed',
     badge: 'bg-rose-400/10 text-rose-300 ring-rose-400/25',
   },
 }
 
 function ImageWithFallback({ src, alt, icon: Icon }) {
+  const { t } = useLanguage()
   const [failed, setFailed] = useState(false)
 
   if (!src || failed) {
@@ -48,7 +51,7 @@ function ImageWithFallback({ src, alt, icon: Icon }) {
       <div className="grid aspect-square w-full place-items-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50">
         <div className="p-4 text-center">
           <Icon aria-hidden className="mx-auto size-9 text-slate-300" />
-          <p className="mt-2 text-xs text-slate-400">No image available</p>
+          <p className="mt-2 text-xs text-slate-400">{t('result.noImage')}</p>
         </div>
       </div>
     )
@@ -74,18 +77,19 @@ function ResultDashboard({
   resultDetail,
   confidence,
   imageUrl,
-  imageAlt = 'Uploaded image',
+  imageAlt,
   status,
   response,
   result,
   meta,
   scanAnotherPath,
-  scanAnotherLabel = 'Scan Another',
+  scanAnotherLabel,
   onDownloadReport,
   pdfFileName,
   children,
   disclaimer,
 }) {
+  const { t, locale } = useLanguage()
   const detailsRef = useRef(null)
   const [showDetails, setShowDetails] = useState(false)
 
@@ -99,10 +103,10 @@ function ResultDashboard({
         : 'text-rose-600'
   const levelLabel =
     clamped >= 80
-      ? 'High confidence'
+      ? t('result.confidence.high')
       : clamped >= 50
-        ? 'Moderate confidence'
-        : 'Low confidence'
+        ? t('result.confidence.moderate')
+        : t('result.confidence.low')
   const levelBadgeBg =
     clamped >= 80
       ? 'bg-emerald-50'
@@ -112,18 +116,18 @@ function ResultDashboard({
 
   const metaItems = []
   if (response?.requestId) {
-    metaItems.push({ label: 'Request ID', value: response.requestId })
+    metaItems.push({ label: t('result.meta.requestId'), value: response.requestId })
   }
   if (result?.model) {
-    metaItems.push({ label: 'Model', value: result.model })
+    metaItems.push({ label: t('result.meta.model'), value: result.model })
   }
   if (result?.imageName) {
-    metaItems.push({ label: 'Image file', value: result.imageName })
+    metaItems.push({ label: t('result.meta.imageFile'), value: result.imageName })
   }
   if (result?.analyzedAt) {
     metaItems.push({
-      label: 'Analyzed at',
-      value: new Date(result.analyzedAt).toLocaleString(),
+      label: t('result.meta.analyzedAt'),
+      value: formatLocalizedDate(result.analyzedAt, locale),
     })
   }
   if (Array.isArray(meta)) {
@@ -161,6 +165,9 @@ function ResultDashboard({
     URL.revokeObjectURL(url)
   }
 
+  const resolvedImageAlt = imageAlt ?? t('result.uploadedAlt')
+  const resolvedScanAnother = scanAnotherLabel ?? t('result.scanAnother')
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
       <BackButton className="mb-8" />
@@ -191,9 +198,9 @@ function ResultDashboard({
           <div className="flex flex-wrap items-center gap-3">
             {statusInfo && (
               <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold capitalize shadow-sm ring-1 ${statusInfo.badge}`}
+                className={`rounded-full px-3 py-1 text-xs font-semibold shadow-sm ring-1 ${statusInfo.badge}`}
               >
-                {statusInfo.label}
+                {t(statusInfo.labelKey)}
               </span>
             )}
             {typeof confidence === 'number' && (
@@ -206,7 +213,7 @@ function ResultDashboard({
 
         <div className="grid gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,280px)_1fr]">
           <div>
-            <ImageWithFallback src={imageUrl} alt={imageAlt} icon={Icon} />
+            <ImageWithFallback src={imageUrl} alt={resolvedImageAlt} icon={Icon} />
           </div>
 
           <div className="flex flex-col">
@@ -240,7 +247,10 @@ function ResultDashboard({
 
             {typeof confidence === 'number' && (
               <div className="mt-5">
-                <ConfidenceBar value={confidence} label="Prediction confidence" />
+                <ConfidenceBar
+                  value={confidence}
+                  label={t('result.predictionConfidence')}
+                />
               </div>
             )}
 
@@ -264,7 +274,7 @@ function ResultDashboard({
 
             <div className="mt-auto flex flex-wrap gap-3 pt-6">
               <Button to={scanAnotherPath} icon={ScanLine}>
-                {scanAnotherLabel}
+                {resolvedScanAnother}
               </Button>
               {children && (
                 <Button
@@ -272,11 +282,11 @@ function ResultDashboard({
                   variant="secondary"
                   icon={showDetails ? EyeOff : Eye}
                 >
-                  {showDetails ? 'Hide Details' : 'View Details'}
+                  {showDetails ? t('result.hideDetails') : t('result.viewDetails')}
                 </Button>
               )}
               <Button onClick={handleSave} variant="outline" icon={Download}>
-                Save Result
+                {t('result.saveResult')}
               </Button>
               {onDownloadReport && (
                 <DownloadPdfButton
@@ -292,7 +302,7 @@ function ResultDashboard({
       {children && (
         <div className="mt-8">
           <h3 className="mb-4 text-lg font-bold text-slate-900">
-            Detailed Information
+            {t('result.detailedInfo')}
           </h3>
           {showDetails ? (
             <div ref={detailsRef} className="scroll-mt-24">
@@ -304,7 +314,7 @@ function ResultDashboard({
               onClick={toggleDetails}
               className="flex w-full items-center justify-between gap-4 rounded-3xl border-2 border-dashed border-slate-200 bg-white px-6 py-5 text-sm font-medium text-slate-500 transition-colors duration-300 hover:border-emerald-300 hover:text-emerald-700"
             >
-              <span>Expand to view properties, uses, composition and more.</span>
+              <span>{t('result.expandHint')}</span>
               <Eye aria-hidden className="size-4.5 shrink-0" />
             </button>
           )}

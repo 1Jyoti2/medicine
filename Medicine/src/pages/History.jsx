@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
+import useLanguage from '../context/useLanguage.js'
 import Card from '../components/Card.jsx'
 import BackButton from '../components/BackButton.jsx'
 import HistoryTable from '../components/HistoryTable.jsx'
@@ -21,16 +22,17 @@ import {
   getPrescriptionById,
   getTabletResultById,
 } from '../services/api.js'
+import { localizeHistoryName } from '../utils/localize.js'
 
 const typeFilters = ['All', 'Leaf', 'Tablet', 'Prescription']
 
 const sortOptions = [
-  { value: 'date-desc', label: 'Newest First', Icon: CalendarArrowDown },
-  { value: 'date-asc', label: 'Oldest First', Icon: CalendarArrowUp },
-  { value: 'confidence-desc', label: 'Confidence ↓', Icon: TrendingUp },
-  { value: 'confidence-asc', label: 'Confidence ↑', Icon: TrendingDown },
-  { value: 'name-asc', label: 'Name A → Z', Icon: ArrowDownAZ },
-  { value: 'name-desc', label: 'Name Z → A', Icon: ArrowUpAZ },
+  { value: 'date-desc', labelKey: 'history.sort.date-desc', Icon: CalendarArrowDown },
+  { value: 'date-asc', labelKey: 'history.sort.date-asc', Icon: CalendarArrowUp },
+  { value: 'confidence-desc', labelKey: 'history.sort.confidence-desc', Icon: TrendingUp },
+  { value: 'confidence-asc', labelKey: 'history.sort.confidence-asc', Icon: TrendingDown },
+  { value: 'name-asc', labelKey: 'history.sort.name-asc', Icon: ArrowDownAZ },
+  { value: 'name-desc', labelKey: 'history.sort.name-desc', Icon: ArrowUpAZ },
 ]
 
 function compareDate(a, b, ascending) {
@@ -54,6 +56,7 @@ function buildResponse(entry, result) {
 }
 
 function HistoryPage() {
+  const { language, t } = useLanguage()
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [activeType, setActiveType] = useState('All')
@@ -94,12 +97,17 @@ function HistoryPage() {
     }
 
     if (query) {
-      items = items.filter(
-        (entry) =>
+      items = items.filter((entry) => {
+        const displayName = localizeHistoryName(entry, language).toLowerCase()
+        const displayType = t(`history.filter.${entry.type}`).toLowerCase()
+        return (
           entry.name.toLowerCase().includes(query) ||
+          displayName.includes(query) ||
           entry.type.toLowerCase().includes(query) ||
-          entry.date.toLowerCase().includes(query),
-      )
+          displayType.includes(query) ||
+          entry.date.toLowerCase().includes(query)
+        )
+      })
     }
 
     const [sortKey, direction] = sortValue.split('-')
@@ -119,7 +127,7 @@ function HistoryPage() {
       }
       return 0
     })
-  }, [entries, search, activeType, sortValue])
+  }, [entries, search, activeType, sortValue, language, t])
 
   function handleView(entry) {
     if (entry.type === 'Leaf') {
@@ -163,9 +171,9 @@ function HistoryPage() {
 
       <div className="mb-10">
         <SectionHeader
-          eyebrow="Records"
-          title="Detection History"
-          subtitle="Browse your past detection and prescription scan results."
+          eyebrow={t('history.eyebrow')}
+          title={t('history.title')}
+          subtitle={t('history.subtitle')}
         />
       </div>
 
@@ -176,7 +184,7 @@ function HistoryPage() {
               type="text"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search by name, type or date…"
+              placeholder={t('history.searchPlaceholder')}
               className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-800 shadow-sm transition-colors placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
             />
             <Search
@@ -186,11 +194,11 @@ function HistoryPage() {
             {search && (
               <button
                 type="button"
-                aria-label="Clear search"
+                aria-label={t('history.clearSearchAria')}
                 onClick={() => setSearch('')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md px-1.5 py-0.5 text-xs font-medium text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
               >
-                Clear
+                {t('history.clearSearch')}
               </button>
             )}
           </div>
@@ -210,7 +218,7 @@ function HistoryPage() {
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
-                    {type}
+                    {t(`history.filter.${type}`)}
                   </button>
                 )
               })}
@@ -223,7 +231,7 @@ function HistoryPage() {
             >
               {sortOptions.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {t(option.labelKey)}
                 </option>
               ))}
             </select>
@@ -235,22 +243,25 @@ function HistoryPage() {
             <div className="flex min-h-[200px] items-center justify-center">
               <span className="flex items-center gap-2 text-sm text-slate-500">
                 <span className="size-4 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
-                Loading history…
+                {t('history.loading')}
               </span>
             </div>
           ) : (
             <HistoryTable
               rows={filteredEntries}
               onView={handleView}
-              emptyTitle="No matching history"
-              emptyDescription="Try adjusting your search, filter or sort settings."
+              emptyTitle={t('history.emptyTitle')}
+              emptyDescription={t('history.emptyDesc')}
             />
           )}
         </div>
 
         {!isLoading && (
           <p className="mt-5 text-center text-xs text-slate-400">
-            Showing {filteredEntries.length} of {entries.length} records
+            {t('history.showing', {
+              count: filteredEntries.length,
+              total: entries.length,
+            })}
           </p>
         )}
       </Card>

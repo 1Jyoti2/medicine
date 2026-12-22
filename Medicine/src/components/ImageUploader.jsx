@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
 import { ImagePlus, RefreshCw, Upload, X } from 'lucide-react'
 
+import useLanguage from '../context/useLanguage.js'
+
 function ImageUploader({
   onFile,
   accept = 'image/*',
-  label = 'Upload an image',
+  label,
   hint,
   preview,
   onClearPreview,
@@ -12,8 +14,10 @@ function ImageUploader({
   disabled = false,
   className = '',
 }) {
+  const { t } = useLanguage()
   const inputRef = useRef(null)
   const [isDragging, setIsDragging] = useState(false)
+  const resolvedLabel = label ?? t('detect.uploadLabel')
 
   function handleFiles(fileList) {
     const file = fileList?.[0]
@@ -27,7 +31,7 @@ function ImageUploader({
         type="file"
         accept={accept}
         disabled={disabled}
-        aria-label={label}
+        aria-label={resolvedLabel}
         className="sr-only"
         onChange={(event) => handleFiles(event.target.files)}
       />
@@ -36,12 +40,12 @@ function ImageUploader({
         <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white">
           <img
             src={preview}
-            alt="Uploaded image preview"
+            alt={t('upload.previewAlt')}
             className="max-h-96 w-full object-cover"
           />
           <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-gradient-to-t from-slate-900/70 to-transparent p-4">
             <p className="text-sm font-medium text-white">
-              Image ready for analysis
+              {t('upload.ready')}
             </p>
             <div className="flex items-center gap-2">
               {changeLabel && (
@@ -59,13 +63,13 @@ function ImageUploader({
               {onClearPreview && (
                 <button
                   type="button"
-                  aria-label="Remove image"
+                  aria-label={t('upload.removeAria')}
                   onClick={onClearPreview}
                   disabled={disabled}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-white/30 px-3 py-2 text-xs font-semibold text-white transition-colors duration-200 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <X className="size-3.5" />
-                  Remove
+                  {t('upload.remove')}
                 </button>
               )}
             </div>
@@ -99,10 +103,10 @@ function ImageUploader({
               <ImagePlus aria-hidden className="size-7" />
             )}
           </span>
-          <span className="text-sm font-semibold text-slate-800">{label}</span>
+          <span className="text-sm font-semibold text-slate-800">{resolvedLabel}</span>
           {hint && <span className="text-xs text-slate-500">{hint}</span>}
           <span className="mt-1 rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-white">
-            Browse files
+            {t('upload.browseFiles')}
           </span>
         </button>
       )}

@@ -1,11 +1,13 @@
 import { Leaf, ScanLine } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 
+import useLanguage from '../context/useLanguage.js'
 import Button from '../components/Button.jsx'
 import Card from '../components/Card.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import ResultDashboard from '../components/ResultDashboard.jsx'
 import TraditionalRemedies from '../components/TraditionalRemedies.jsx'
+import { localizePlant, localizeRemedies } from '../utils/localize.js'
 import { getPlantRemedies } from '../utils/plantRemedies.js'
 import {
   buildLeafReport,
@@ -13,23 +15,26 @@ import {
 } from '../utils/pdfReport.js'
 
 function LeafResult() {
+  const { language, locale, t } = useLanguage()
   const location = useLocation()
   const { response, imageUrl } = location.state ?? {}
   const result = response?.data
-  const plant = result?.plant
-  const remedies = getPlantRemedies(plant)
+  const rawPlant = result?.plant
+  const plant = localizePlant(rawPlant, language)
+  const baseRemedies = getPlantRemedies(rawPlant)
+  const remedies = localizeRemedies(rawPlant, baseRemedies, language)
   const enrichedPlant = plant ? { ...plant, remedies } : null
 
-  if (!response || !plant) {
+  if (!response || !rawPlant) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
         <EmptyState
           icon={Leaf}
-          title="No result to display"
-          description="Run a leaf detection first, then your result will appear here."
+          title={t('leafResult.emptyTitle')}
+          description={t('leafResult.emptyDesc')}
           action={
             <Button to="/leaf-detection" icon={ScanLine}>
-              Go to Leaf Detection
+              {t('leafResult.emptyCta')}
             </Button>
           }
         />
@@ -40,28 +45,28 @@ function LeafResult() {
   return (
     <ResultDashboard
       icon={Leaf}
-      eyebrow="Prediction Result"
-      title="Medicinal Leaf Identification"
-      typeLabel="Medicinal Leaf"
+      eyebrow={t('leafResult.eyebrow')}
+      title={t('leafResult.title')}
+      typeLabel={t('leafResult.typeLabel')}
       resultName={plant.name}
       resultDetail={plant.scientificName}
       confidence={result.confidence}
       imageUrl={imageUrl}
-      imageAlt={`Uploaded leaf image identified as ${plant.name}`}
+      imageAlt={t('leafResult.imageAlt', { name: plant.name })}
       status={result.status}
       response={response}
       result={result}
       scanAnotherPath="/leaf-detection"
-      scanAnotherLabel="Scan Another Leaf"
+      scanAnotherLabel={t('leafResult.scanAnother')}
       onDownloadReport={() =>
-        buildLeafReport({ plant: enrichedPlant, result, imageUrl })
+        buildLeafReport({ plant: enrichedPlant, result, imageUrl, t, language, locale })
       }
       pdfFileName={LEAF_FILE_NAME}
     >
       <div className="grid gap-6 sm:grid-cols-2">
         <Card className="p-5">
           <h4 className="text-sm font-bold uppercase tracking-wide text-slate-500">
-            Common Uses
+            {t('leafResult.commonUses')}
           </h4>
           <ul className="mt-3 space-y-2">
             {plant.uses.map((use) => (
@@ -78,7 +83,7 @@ function LeafResult() {
           {plant.sideEffects?.length > 0 && (
             <>
               <h4 className="mt-5 text-sm font-bold uppercase tracking-wide text-slate-500">
-                Possible Side Effects
+                {t('leafResult.sideEffects')}
               </h4>
               <ul className="mt-3 space-y-2">
                 {plant.sideEffects.map((sideEffect) => (
@@ -98,7 +103,7 @@ function LeafResult() {
         <div className="space-y-6">
           <Card className="p-5">
             <h4 className="text-sm font-bold uppercase tracking-wide text-slate-500">
-              Active Compounds
+              {t('leafResult.activeCompounds')}
             </h4>
             <div className="mt-3 flex flex-wrap gap-2">
               {plant.activeCompounds.map((compound) => (
@@ -114,21 +119,21 @@ function LeafResult() {
 
           <Card className="p-5">
             <h4 className="text-sm font-bold uppercase tracking-wide text-slate-500">
-              Plant Details
+              {t('leafResult.plantDetails')}
             </h4>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between gap-4">
-                <dt className="text-slate-500">Family</dt>
-                <dd className="font-medium text-slate-800">{plant.family}</dd>
+                <dt className="text-slate-500">{t('leafResult.family')}</dt>
+                <dd className="text-right font-medium text-slate-800">{plant.family}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-slate-500">Native region</dt>
+                <dt className="text-slate-500">{t('leafResult.nativeRegion')}</dt>
                 <dd className="text-right font-medium text-slate-800">
                   {plant.nativeRegion}
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-slate-500">Parts used</dt>
+                <dt className="text-slate-500">{t('leafResult.partsUsed')}</dt>
                 <dd className="text-right font-medium text-slate-800">
                   {plant.partsUsed}
                 </dd>
@@ -144,7 +149,7 @@ function LeafResult() {
 
       {plant.precautions?.length > 0 && (
         <p className="mt-3 text-xs text-slate-500">
-          Precautions: {plant.precautions.join(', ')}
+          {t('common.precautionsLabel')}: {plant.precautions.join(', ')}
         </p>
       )}
 
@@ -156,14 +161,14 @@ function LeafResult() {
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5">
         <p className="text-sm text-slate-500">
-          Want the full profile, storage and care information?
+          {t('leafResult.guidePrompt')}
         </p>
         <Button
-          to={`/plant/${encodeURIComponent(plant.name)}`}
+          to={`/plant/${encodeURIComponent(rawPlant.name)}`}
           variant="secondary"
           size="sm"
         >
-          Open Plant Guide
+          {t('leafResult.openGuide')}
         </Button>
       </div>
     </ResultDashboard>

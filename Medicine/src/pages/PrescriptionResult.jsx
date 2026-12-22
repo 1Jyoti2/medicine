@@ -1,6 +1,7 @@
 import { FileText, PenLine, Pill, ScanText } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 
+import useLanguage from '../context/useLanguage.js'
 import Button from '../components/Button.jsx'
 import Card from '../components/Card.jsx'
 import EmptyState from '../components/EmptyState.jsx'
@@ -17,6 +18,7 @@ import {
 } from '../utils/medicineLookup.js'
 
 function PrescriptionResult() {
+  const { language, locale, t } = useLanguage()
   const location = useLocation()
   const { response, imageUrl } = location.state ?? {}
   const prescription = response?.data
@@ -27,11 +29,11 @@ function PrescriptionResult() {
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
         <EmptyState
           icon={FileText}
-          title="No prescription to display"
-          description="Scan a prescription first, then the extracted medicine information will appear here."
+          title={t('rxResult.emptyTitle')}
+          description={t('rxResult.emptyDesc')}
           action={
             <Button to="/prescription" icon={ScanText}>
-              Go to Prescription Scanner
+              {t('rxResult.emptyCta')}
             </Button>
           }
         />
@@ -39,56 +41,64 @@ function PrescriptionResult() {
     )
   }
 
+  const disclaimerText = isHandwritten
+    ? t('rxScanner.demoNotice')
+    : t('rxResult.ocrDisclaimer')
+
   const meta = isHandwritten
     ? [
-        { label: 'Patient', value: prescription.patientName },
-        { label: 'Doctor', value: prescription.doctorName },
-        { label: 'Organization', value: prescription.organization },
-        { label: 'Prescription No.', value: prescription.prescriptionNumber },
-        { label: 'Date', value: prescription.issuedDate },
+        { label: t('rxResult.meta.patient'), value: prescription.patientName },
+        { label: t('rxResult.meta.doctor'), value: prescription.doctorName },
+        { label: t('rxResult.meta.organization'), value: prescription.organization },
+        { label: t('rxResult.meta.rxNo'), value: prescription.prescriptionNumber },
+        { label: t('rxResult.meta.date'), value: prescription.issuedDate },
       ].filter((item) => Boolean(item.value))
     : [
         {
-          label: 'Patient',
-          value: `${prescription.patientName} (${prescription.patientAge})`,
+          label: t('rxResult.meta.patient'),
+          value: prescription.patientAge
+            ? `${prescription.patientName} (${prescription.patientAge})`
+            : prescription.patientName,
         },
-        { label: 'Doctor', value: prescription.doctorName },
-        { label: 'Organization', value: prescription.organization },
-        { label: 'Prescription No.', value: prescription.prescriptionNumber },
+        { label: t('rxResult.meta.doctor'), value: prescription.doctorName },
+        { label: t('rxResult.meta.organization'), value: prescription.organization },
+        { label: t('rxResult.meta.rxNo'), value: prescription.prescriptionNumber },
       ]
 
   return (
     <ResultDashboard
       icon={isHandwritten ? PenLine : FileText}
-      eyebrow={isHandwritten ? 'Handwritten Prescription' : 'OCR Result'}
-      title={
-        isHandwritten ? 'Handwritten Prescription' : 'Prescription Extracted'
-      }
-      typeLabel={isHandwritten ? 'Handwritten Prescription' : 'Prescription'}
+      eyebrow={isHandwritten ? t('rxResult.eyebrowHw') : t('rxResult.eyebrowOcr')}
+      title={isHandwritten ? t('rxResult.titleHw') : t('rxResult.titleOcr')}
+      typeLabel={isHandwritten ? t('rxResult.typeHw') : t('rxResult.typeOcr')}
       resultName={prescription.prescriptionNumber}
-      resultDetail={`Issued on ${prescription.issuedDate}`}
+      resultDetail={t('rxResult.issuedOn', { date: prescription.issuedDate })}
       confidence={null}
       imageUrl={imageUrl}
-      imageAlt="Uploaded handwritten prescription image"
+      imageAlt={t('rxResult.imageAlt')}
       status={prescription.status}
       response={response}
       result={prescription}
       meta={meta}
       scanAnotherPath="/prescription"
-      scanAnotherLabel="Scan Another Prescription"
+      scanAnotherLabel={t('rxResult.scanAnother')}
       onDownloadReport={() =>
         isHandwritten
           ? buildHandwrittenPrescriptionReport({
               prescription,
               imageUrl,
-              disclaimerText:
-                'Prescription information shown here is for demonstration purposes only. Handwritten prescriptions should be verified by a qualified healthcare professional before taking any medication.',
+              disclaimerText,
+              t,
+              language,
+              locale,
             })
           : buildPrescriptionReport({
               prescription,
               imageUrl,
-              disclaimerText:
-                'Some prescription text may be unclear. Please verify the extracted information.',
+              disclaimerText,
+              t,
+              language,
+              locale,
             })
       }
       pdfFileName={
@@ -96,17 +106,12 @@ function PrescriptionResult() {
           ? HANDWRITTEN_PRESCRIPTION_FILE_NAME
           : PRESCRIPTION_FILE_NAME
       }
-      disclaimer={
-        isHandwritten
-          ? 'Prescription information shown here is for demonstration purposes only. Handwritten prescriptions should be verified by a qualified healthcare professional before taking any medication.'
-          : 'Some prescription text may be unclear. Please verify the extracted information.'
-      }
+      disclaimer={disclaimerText}
     >
       <div className="space-y-8">
-
         <div>
           <h4 className="text-sm font-bold uppercase tracking-wide text-slate-500">
-            Detected Medicines
+            {t('rxResult.detectedMedicines')}
           </h4>
           <div className="mt-4 grid gap-6 md:grid-cols-2">
             {prescription.medicines.map((medicine, index) => (
@@ -117,7 +122,7 @@ function PrescriptionResult() {
                   </span>
                   <div className="min-w-0">
                     <p className="text-xs uppercase tracking-wide text-slate-400">
-                      Medicine {index + 1}
+                      {t('rxResult.medicineNumber', { index: index + 1 })}
                     </p>
                     <h3 className="truncate font-bold text-slate-900">
                       {medicine.medicineName}
@@ -127,33 +132,33 @@ function PrescriptionResult() {
 
                 <dl className="mt-4 divide-y divide-slate-100 text-sm">
                   <div className="flex items-center justify-between gap-4 py-2.5">
-                    <dt className="font-medium text-slate-500">Tablet name</dt>
-                    <dd className="font-semibold text-slate-800 text-right">
+                    <dt className="font-medium text-slate-500">{t('rxResult.tabletName')}</dt>
+                    <dd className="text-right font-semibold text-slate-800">
                       {medicine.medicineName}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-4 py-2.5">
-                    <dt className="font-medium text-slate-500">Dosage</dt>
-                    <dd className="font-medium text-slate-800 text-right">
-                      {medicine.dosage || 'As prescribed'}
+                    <dt className="font-medium text-slate-500">{t('rxResult.dosage')}</dt>
+                    <dd className="text-right font-medium text-slate-800">
+                      {medicine.dosage || t('rxResult.asPrescribed')}
                     </dd>
                   </div>
                   <div className="flex items-start justify-between gap-4 py-2.5">
-                    <dt className="font-medium text-slate-500">Usage</dt>
+                    <dt className="font-medium text-slate-500">{t('rxResult.usage')}</dt>
                     <dd className="max-w-[65%] text-right font-medium text-slate-800">
-                      {getMedicineUsage(medicine)}
+                      {getMedicineUsage(medicine, language)}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-4 py-2.5">
-                    <dt className="font-medium text-slate-500">Duration</dt>
-                    <dd className="font-medium text-slate-800 text-right">
-                      {medicine.duration || 'Course duration'}
+                    <dt className="font-medium text-slate-500">{t('rxResult.duration')}</dt>
+                    <dd className="text-right font-medium text-slate-800">
+                      {medicine.duration || t('rxResult.courseDuration')}
                     </dd>
                   </div>
                   <div className="flex items-start justify-between gap-4 py-2.5">
-                    <dt className="font-medium text-slate-500">Side effects</dt>
+                    <dt className="font-medium text-slate-500">{t('rxResult.sideEffects')}</dt>
                     <dd className="max-w-[65%] text-right font-medium text-rose-600">
-                      {getMedicineSideEffects(medicine)}
+                      {getMedicineSideEffects(medicine, language)}
                     </dd>
                   </div>
                 </dl>

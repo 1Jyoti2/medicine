@@ -73,7 +73,11 @@ function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <LanguageSelector value={language} onChange={changeLanguage} />
+          <LanguageSelector
+            value={language}
+            onChange={changeLanguage}
+            ariaLabel={t('nav.selectLanguage')}
+          />
 
           <div className="hidden items-center gap-2 md:flex">
             {user ? (
@@ -122,7 +126,7 @@ function Navbar() {
 
           <button
             type="button"
-            aria-label="Toggle navigation menu"
+            aria-label={t('nav.toggleMenu')}
             aria-expanded={isMobileOpen}
             onClick={() => setIsMobileOpen((open) => !open)}
             className="flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-all duration-200 hover:border-emerald-300 hover:text-emerald-700 lg:hidden"

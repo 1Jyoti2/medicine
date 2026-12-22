@@ -6,6 +6,7 @@ import BackButton from '../components/BackButton.jsx'
 import Card from '../components/Card.jsx'
 import SectionHeader from '../components/SectionHeader.jsx'
 import useAuth from '../context/useAuth.js'
+import useLanguage from '../context/useLanguage.js'
 
 function initials(name) {
   if (!name) return '?'
@@ -19,12 +20,13 @@ function initials(name) {
 
 function Profile() {
   const { user, logout } = useAuth()
+  const { locale, t } = useLanguage()
   const navigate = useNavigate()
 
   if (!user) return null
 
   const joinedAt = user.createdAt
-    ? new Date(user.createdAt).toLocaleDateString(undefined, {
+    ? new Date(user.createdAt).toLocaleDateString(locale, {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
@@ -42,9 +44,9 @@ function Profile() {
 
       <div className="mb-10">
         <SectionHeader
-          eyebrow="Account"
-          title="Your Profile"
-          subtitle="View the details of your MedScan AI account."
+          eyebrow={t('profile.eyebrow')}
+          title={t('profile.title')}
+          subtitle={t('profile.subtitle')}
         />
       </div>
 
@@ -56,7 +58,7 @@ function Profile() {
             </span>
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">
-                Welcome back
+                {t('profile.welcomeBack')}
               </p>
               <h2 className="mt-0.5 text-2xl font-extrabold text-white">
                 {user.name}
@@ -68,7 +70,7 @@ function Profile() {
 
         <div className="p-6 sm:p-8">
           <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">
-            Account Details
+            {t('profile.detailsTitle')}
           </h3>
 
           <dl className="mt-4 space-y-3">
@@ -76,7 +78,7 @@ function Profile() {
               <UserIcon className="mt-0.5 size-5 shrink-0 text-emerald-600" />
               <div>
                 <dt className="text-xs uppercase tracking-wide text-slate-500">
-                  Full name
+                  {t('profile.fullName')}
                 </dt>
                 <dd className="font-semibold text-slate-800">{user.name}</dd>
               </div>
@@ -86,7 +88,7 @@ function Profile() {
               <Mail className="mt-0.5 size-5 shrink-0 text-emerald-600" />
               <div>
                 <dt className="text-xs uppercase tracking-wide text-slate-500">
-                  Email address
+                  {t('profile.email')}
                 </dt>
                 <dd className="font-semibold text-slate-800">{user.email}</dd>
               </div>
@@ -96,7 +98,7 @@ function Profile() {
               <Calendar className="mt-0.5 size-5 shrink-0 text-emerald-600" />
               <div>
                 <dt className="text-xs uppercase tracking-wide text-slate-500">
-                  Member since
+                  {t('profile.memberSince')}
                 </dt>
                 <dd className="font-semibold text-slate-800">
                   {joinedAt ?? '—'}
@@ -108,17 +110,16 @@ function Profile() {
           <div className="mt-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
             <ShieldCheck className="mt-0.5 size-5 shrink-0 text-emerald-600" />
             <p className="text-xs leading-relaxed text-emerald-800">
-              This is a mock account stored only in your browser&apos;s local
-              storage. No personal data is sent to or stored on any server.
+              {t('profile.mockNotice')}
             </p>
           </div>
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Button onClick={handleLogout} variant="danger" icon={LogOut}>
-              Log Out
+              {t('nav.logOut')}
             </Button>
             <Button to="/" variant="outline">
-              Back to Home
+              {t('common.backToHome')}
             </Button>
           </div>
         </div>

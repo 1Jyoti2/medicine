@@ -28,9 +28,9 @@ const learnLinks = [
 ]
 
 const socialLinks = [
-  { href: '#', label: 'Mail us', icon: Mail },
-  { href: '#', label: 'Community', icon: MessageCircle },
-  { href: '#', label: 'Visit site', icon: Globe },
+  { href: '#', labelKey: 'footer.mailUs', icon: Mail },
+  { href: '#', labelKey: 'footer.community', icon: MessageCircle },
+  { href: '#', labelKey: 'footer.visitSite', icon: Globe },
 ]
 
 function FooterLink({ to, children }) {
@@ -58,9 +58,9 @@ function Footer() {
             <div className="mt-5 flex items-center gap-3">
               {socialLinks.map((social) => (
                 <a
-                  key={social.label}
+                  key={social.labelKey}
                   href={social.href}
-                  aria-label={social.label}
+                  aria-label={t(social.labelKey)}
                   className="grid size-9 place-items-center rounded-full border border-slate-800 bg-slate-900 text-slate-400 transition-all duration-200 hover:border-emerald-500 hover:text-emerald-400"
                 >
                   <social.icon className="size-4" />

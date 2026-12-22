@@ -8,11 +8,13 @@ import { inputClassName } from '../components/authClassNames.js'
 import Button from '../components/Button.jsx'
 import ErrorMessage from '../components/ErrorMessage.jsx'
 import useAuth from '../context/useAuth.js'
+import useLanguage from '../context/useLanguage.js'
 
 function Login() {
   const navigate = useNavigate()
   const location = useLocation()
   const { login } = useAuth()
+  const { t } = useLanguage()
 
   const from = location.state?.from ?? '/'
   const notice = location.state?.message ?? null
@@ -28,8 +30,8 @@ function Login() {
     setFormError(null)
 
     const nextErrors = {}
-    if (!email.trim()) nextErrors.email = 'Email is required.'
-    if (!password) nextErrors.password = 'Password is required.'
+    if (!email.trim()) nextErrors.email = t('auth.emailRequired')
+    if (!password) nextErrors.password = t('auth.passwordRequired')
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
 
@@ -46,17 +48,17 @@ function Login() {
 
   return (
     <AuthLayout
-      eyebrow="Welcome Back"
-      title="Sign in to MedScan AI"
-      subtitle="Access leaf detection, tablet recognition, prescription scanning and your history."
+      eyebrow={t('auth.loginEyebrow')}
+      title={t('auth.loginTitle')}
+      subtitle={t('auth.loginSubtitle')}
       footer={
         <>
-          Don&apos;t have an account?{' '}
+          {t('auth.noAccount')}{' '}
           <Link
             to="/signup"
             className="font-semibold text-emerald-700 hover:text-emerald-800"
           >
-            Sign up for free
+            {t('auth.signUpFree')}
           </Link>
         </>
       }
@@ -81,21 +83,21 @@ function Login() {
           />
         )}
 
-        <Field label="Email address" error={errors.email}>
+        <Field label={t('auth.email')} error={errors.email}>
           {(id) => (
             <input
               id={id}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder={t('auth.emailPlaceholder')}
               className={inputClassName}
               autoComplete="email"
             />
           )}
         </Field>
 
-        <Field label="Password" error={errors.password}>
+        <Field label={t('auth.password')} error={errors.password}>
           {(id) => (
             <input
               id={id}
@@ -114,7 +116,7 @@ function Login() {
             to="/forgot-password"
             className="text-xs font-semibold text-emerald-700 hover:text-emerald-800"
           >
-            Forgot password?
+            {t('auth.forgotPassword')}
           </Link>
         </div>
 
@@ -125,7 +127,7 @@ function Login() {
           icon={LogIn}
           loading={isSubmitting}
         >
-          {isSubmitting ? 'Signing in…' : 'Sign In'}
+          {isSubmitting ? t('auth.signingIn') : t('nav.signIn')}
         </Button>
       </form>
     </AuthLayout>

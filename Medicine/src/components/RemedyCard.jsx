@@ -1,5 +1,6 @@
 import { FlaskConical, Leaf, ShieldAlert, Sparkles } from 'lucide-react'
 
+import useLanguage from '../context/useLanguage.js'
 import Card from './Card.jsx'
 
 function RemedyDetail({ icon: Icon, iconClasses, title, children }) {
@@ -19,6 +20,7 @@ function RemedyDetail({ icon: Icon, iconClasses, title, children }) {
 }
 
 function RemedyCard({ remedy, className = '' }) {
+  const { t } = useLanguage()
   return (
     <Card className={`flex h-full flex-col p-5 ${className}`}>
       <div className="flex items-center gap-3">
@@ -34,7 +36,7 @@ function RemedyCard({ remedy, className = '' }) {
         <RemedyDetail
           icon={Sparkles}
           iconClasses="bg-emerald-100 text-emerald-700"
-          title="Ingredients"
+          title={t('remedies.ingredients')}
         >
           <ul className="space-y-1.5">
             {remedy.ingredients.map((ingredient) => (
@@ -52,7 +54,7 @@ function RemedyCard({ remedy, className = '' }) {
         <RemedyDetail
           icon={FlaskConical}
           iconClasses="bg-teal-100 text-teal-700"
-          title="Preparation"
+          title={t('remedies.preparation')}
         >
           <p className="text-sm leading-relaxed text-slate-700">
             {remedy.preparation}
@@ -62,7 +64,7 @@ function RemedyCard({ remedy, className = '' }) {
         <RemedyDetail
           icon={Leaf}
           iconClasses="bg-sky-100 text-sky-700"
-          title="Traditional Use"
+          title={t('remedies.traditionalUse')}
         >
           <p className="text-sm leading-relaxed text-slate-700">
             {remedy.traditionalUse}
@@ -72,7 +74,7 @@ function RemedyCard({ remedy, className = '' }) {
         <RemedyDetail
           icon={ShieldAlert}
           iconClasses="bg-amber-100 text-amber-700"
-          title="Precautions"
+          title={t('remedies.precautions')}
         >
           <p className="text-sm leading-relaxed text-amber-800">
             {remedy.precautions}

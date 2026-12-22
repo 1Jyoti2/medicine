@@ -14,8 +14,6 @@ import SectionHeader from '../components/SectionHeader.jsx'
 import { scanPrescription } from '../services/api.js'
 
 const SCANNER_ACCEPT_TYPES = ['image/jpeg', 'image/png', 'image/webp']
-const SCANNER_FORMATS_MSG =
-  'Only JPG, JPEG, PNG and WEBP image files are supported.'
 
 function OcrOverlay() {
   const { t } = useLanguage()
@@ -78,7 +76,7 @@ function PrescriptionScanner() {
     fileToDataUrl,
   } = useImageFile({
     acceptTypes: SCANNER_ACCEPT_TYPES,
-    formatsMessage: SCANNER_FORMATS_MSG,
+    formatsMessage: t('rxScanner.formatsMsg'),
   })
   const [isLoading, setIsLoading] = useState(false)
 

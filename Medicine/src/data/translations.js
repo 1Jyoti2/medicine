@@ -985,4 +985,13 @@ const translations = {
   },
 }
 
-export default translations
+import extraTranslations from './extraTranslations.js'
+
+const mergedTranslations = {
+  en: { ...translations.en, ...extraTranslations.en },
+  kn: { ...translations.kn, ...extraTranslations.kn },
+  hi: { ...translations.hi, ...extraTranslations.hi },
+  ml: { ...translations.ml, ...extraTranslations.ml },
+}
+
+export default mergedTranslations

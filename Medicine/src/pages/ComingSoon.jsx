@@ -1,9 +1,11 @@
 import { Construction, ScanLine } from 'lucide-react'
 
+import useLanguage from '../context/useLanguage.js'
 import Button from '../components/Button.jsx'
 import Card from '../components/Card.jsx'
 
 function ComingSoon({ title, description }) {
+  const { t } = useLanguage()
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-16">
       <Card className="max-w-xl p-10 text-center">
@@ -14,11 +16,10 @@ function ComingSoon({ title, description }) {
           {title}
         </h1>
         <p className="mx-auto mt-3 max-w-md text-slate-600">
-          {description ??
-            'This feature is still under construction and will be available soon.'}
+          {description ?? t('common.comingSoonDesc')}
         </p>
         <Button to="/" icon={ScanLine} className="mt-8">
-          Back to Home
+          {t('common.backToHome')}
         </Button>
       </Card>
     </div>

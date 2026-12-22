@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 
+import useLanguage from '../context/useLanguage.js'
 import Button from '../components/Button.jsx'
 import BackButton from '../components/BackButton.jsx'
 import Card from '../components/Card.jsx'
@@ -18,6 +19,8 @@ import LoadingSpinner from '../components/LoadingSpinner.jsx'
 import SectionHeader from '../components/SectionHeader.jsx'
 import TraditionalRemedies from '../components/TraditionalRemedies.jsx'
 import { getPlantDetails } from '../services/api.js'
+import { localizePlant, localizeRemedies } from '../utils/localize.js'
+import { getPlantRemedies } from '../utils/plantRemedies.js'
 
 function PlantImage({ imageUrl, name }) {
   const [failed, setFailed] = useState(false)
@@ -77,6 +80,7 @@ function scrollToRemedies() {
 }
 
 function PlantDetails() {
+  const { language, t } = useLanguage()
   const { name } = useParams()
   const [request, setRequest] = useState({
     name: null,
@@ -93,7 +97,7 @@ function PlantDetails() {
         if (!response.success) {
           setRequest({
             name,
-            error: response.message ?? 'Plant details could not be found.',
+            error: response.message ?? t('plantDetails.notFoundDesc'),
             plant: null,
           })
         } else {
@@ -104,7 +108,7 @@ function PlantDetails() {
         if (!active) return
         setRequest({
           name,
-          error: 'Unable to load plant details. Please try again later.',
+          error: t('plantDetails.loadError'),
           plant: null,
         })
       })
@@ -112,14 +116,14 @@ function PlantDetails() {
     return () => {
       active = false
     }
-  }, [name])
+  }, [name, t])
 
   const isLoading = request.name !== name
 
   if (isLoading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center px-4">
-        <LoadingSpinner size="lg" label="Loading plant details…" />
+        <LoadingSpinner size="lg" label={t('plantDetails.loading')} />
       </div>
     )
   }
@@ -129,11 +133,11 @@ function PlantDetails() {
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
         <EmptyState
           icon={Leaf}
-          title="Plant not found"
+          title={t('plantDetails.notFoundTitle')}
           description={request.error}
           action={
             <Button to="/" variant="outline">
-              Back to Home
+              {t('common.backToHome')}
             </Button>
           }
         />
@@ -141,7 +145,9 @@ function PlantDetails() {
     )
   }
 
-  const plant = request.plant
+  const rawPlant = request.plant
+  const plant = localizePlant(rawPlant, language)
+  const remedies = localizeRemedies(rawPlant, getPlantRemedies(rawPlant), language)
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
@@ -149,7 +155,7 @@ function PlantDetails() {
 
       <div className="mb-10">
         <SectionHeader
-          eyebrow="Medicinal Plant Guide"
+          eyebrow={t('plantDetails.eyebrow')}
           title={plant.name}
           subtitle={`${plant.scientificName} · ${plant.family}`}
         />
@@ -160,7 +166,7 @@ function PlantDetails() {
           <PlantImage imageUrl={plant.imageUrl} name={plant.name} />
           <div className="flex flex-col p-6 sm:p-8">
             <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-              Medicinal Plant
+              {t('plantDetails.badge')}
             </span>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">
               {plant.name}
@@ -174,28 +180,28 @@ function PlantDetails() {
 
             <div className="mt-6 flex flex-wrap gap-2">
               <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
-                Native: {plant.nativeRegion}
+                {t('plantDetails.nativePrefix', { region: plant.nativeRegion })}
               </span>
               <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
-                Parts used: {plant.partsUsed}
+                {t('plantDetails.partsUsedPrefix', { parts: plant.partsUsed })}
               </span>
             </div>
 
             <div className="mt-auto flex flex-wrap gap-3 pt-6">
-              {plant.remedies?.length > 0 && (
+              {remedies?.length > 0 && (
                 <Button
                   onClick={scrollToRemedies}
                   icon={Sparkles}
                   variant="secondary"
                 >
-                  View Traditional Remedies
+                  {t('plantDetails.viewRemedies')}
                 </Button>
               )}
               <Button to="/leaf-detection" icon={ScanLine}>
-                Try Leaf Detection
+                {t('plantDetails.tryDetection')}
               </Button>
               <Button to="/" variant="outline">
-                Back to Home
+                {t('common.backToHome')}
               </Button>
             </div>
           </div>
@@ -204,7 +210,7 @@ function PlantDetails() {
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <SectionCard
-          title="Medicinal Uses"
+          title={t('plantDetails.uses')}
           icon={Sparkles}
           iconClasses="bg-emerald-100 text-emerald-700"
         >
@@ -212,7 +218,7 @@ function PlantDetails() {
         </SectionCard>
 
         <SectionCard
-          title="Active Compounds"
+          title={t('plantDetails.activeCompounds')}
           icon={FlaskConical}
           iconClasses="bg-teal-100 text-teal-700"
         >
@@ -229,7 +235,7 @@ function PlantDetails() {
         </SectionCard>
 
         <SectionCard
-          title="Precautions"
+          title={t('plantDetails.precautions')}
           icon={ShieldAlert}
           iconClasses="bg-amber-100 text-amber-700"
         >
@@ -237,7 +243,7 @@ function PlantDetails() {
         </SectionCard>
 
         <SectionCard
-          title="Side Effects"
+          title={t('plantDetails.sideEffects')}
           icon={Leaf}
           iconClasses="bg-rose-100 text-rose-700"
         >
@@ -245,7 +251,7 @@ function PlantDetails() {
         </SectionCard>
 
         <SectionCard
-          title="Storage Information"
+          title={t('plantDetails.storage')}
           icon={Archive}
           iconClasses="bg-sky-100 text-sky-700"
           className="md:col-span-2"
@@ -256,13 +262,13 @@ function PlantDetails() {
             </p>
           ) : (
             <p className="text-sm text-slate-500">
-              No specific storage information available.
+              {t('plantDetails.noStorage')}
             </p>
           )}
         </SectionCard>
       </div>
 
-      <TraditionalRemedies remedies={plant.remedies} />
+      <TraditionalRemedies remedies={remedies} />
 
       <div className="mt-16 flex justify-center">
         <Disclaimer />

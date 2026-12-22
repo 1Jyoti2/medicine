@@ -8,11 +8,13 @@ import { inputClassName } from '../components/authClassNames.js'
 import Button from '../components/Button.jsx'
 import ErrorMessage from '../components/ErrorMessage.jsx'
 import useAuth from '../context/useAuth.js'
+import useLanguage from '../context/useLanguage.js'
 
 function Signup() {
   const navigate = useNavigate()
   const location = useLocation()
   const { register } = useAuth()
+  const { t } = useLanguage()
 
   const from = location.state?.from ?? '/'
 
@@ -29,16 +31,16 @@ function Signup() {
     setFormError(null)
 
     const nextErrors = {}
-    if (!name.trim()) nextErrors.name = 'Full name is required.'
-    if (!email.trim()) nextErrors.email = 'Email is required.'
+    if (!name.trim()) nextErrors.name = t('auth.nameRequired')
+    if (!email.trim()) nextErrors.email = t('auth.emailRequired')
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      nextErrors.email = 'Enter a valid email address.'
+      nextErrors.email = t('auth.emailInvalid')
     }
-    if (!password) nextErrors.password = 'Password is required.'
+    if (!password) nextErrors.password = t('auth.passwordRequired')
     else if (password.length < 6) {
-      nextErrors.password = 'Password must be at least 6 characters.'
+      nextErrors.password = t('auth.passwordMin6')
     }
-    if (confirm !== password) nextErrors.confirm = 'Passwords do not match.'
+    if (confirm !== password) nextErrors.confirm = t('auth.passwordsMismatch')
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
 
@@ -55,17 +57,17 @@ function Signup() {
 
   return (
     <AuthLayout
-      eyebrow="Create Account"
-      title="Create your MedScan AI account"
-      subtitle="Join to run detection scans and keep a record of your results."
+      eyebrow={t('auth.signupEyebrow')}
+      title={t('auth.signupTitle')}
+      subtitle={t('auth.signupSubtitle')}
       footer={
         <>
-          Already have an account?{' '}
+          {t('auth.haveAccount')}{' '}
           <Link
             to="/login"
             className="font-semibold text-emerald-700 hover:text-emerald-800"
           >
-            Sign in
+            {t('nav.signIn')}
           </Link>
         </>
       }
@@ -78,28 +80,28 @@ function Signup() {
           />
         )}
 
-        <Field label="Full name" error={errors.name}>
+        <Field label={t('auth.fullName')} error={errors.name}>
           {(id) => (
             <input
               id={id}
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Kasun Perera"
+              placeholder={t('auth.namePlaceholder')}
               className={inputClassName}
               autoComplete="name"
             />
           )}
         </Field>
 
-        <Field label="Email address" error={errors.email}>
+        <Field label={t('auth.email')} error={errors.email}>
           {(id) => (
             <input
               id={id}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder={t('auth.emailPlaceholder')}
               className={inputClassName}
               autoComplete="email"
             />
@@ -107,9 +109,9 @@ function Signup() {
         </Field>
 
         <Field
-          label="Password"
+          label={t('auth.password')}
           error={errors.password}
-          hint="At least 6 characters."
+          hint={t('auth.passwordHint')}
         >
           {(id) => (
             <input
@@ -124,7 +126,7 @@ function Signup() {
           )}
         </Field>
 
-        <Field label="Confirm password" error={errors.confirm}>
+        <Field label={t('auth.confirmPassword')} error={errors.confirm}>
           {(id) => (
             <input
               id={id}
@@ -145,7 +147,7 @@ function Signup() {
           icon={UserPlus}
           loading={isSubmitting}
         >
-          {isSubmitting ? 'Creating account…' : 'Sign Up'}
+          {isSubmitting ? t('auth.creatingAccount') : t('nav.signUp')}
         </Button>
       </form>
     </AuthLayout>

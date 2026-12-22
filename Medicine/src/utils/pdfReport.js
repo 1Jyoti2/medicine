@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf'
+import { renderIndicPdf } from './indicPdf.js'
 
 export const APP_NAME = 'MedScan AI'
 export const LEAF_FILE_NAME = 'Leaf_Detection_Report.pdf'
@@ -346,7 +347,98 @@ function remediesSection(ctx, remedies) {
   ctx.y += height + 6
 }
 
-export function buildLeafReport({ plant = {}, result = {}, imageUrl, disclaimerText = null }) {
+export function buildLeafReport({
+  plant = {},
+  result = {},
+  imageUrl,
+  disclaimerText = null,
+  t,
+  language = 'en',
+  locale,
+}) {
+  if (language && language !== 'en' && t) {
+    const blocks = [
+      {
+        type: 'meta',
+        rows: [
+          [t('pdf.meta.dateTime'), formatDate(result.analyzedAt)],
+          [t('pdf.meta.confidence'), formatConfidence(result.confidence)],
+          [t('pdf.meta.status'), result.status ? t(`result.status.${result.status}`) : null],
+          [t('pdf.meta.model'), result.model],
+          [t('pdf.meta.requestId'), result.id],
+        ],
+      },
+      { type: 'section', title: t('pdf.section.identifiedPlant'), afterImage: true },
+      {
+        type: 'meta',
+        rows: [
+          [t('leafResult.plantDetails'), plant.name],
+          [t('leafResult.family'), plant.family],
+          [t('leafResult.nativeRegion'), plant.nativeRegion],
+          [t('leafResult.partsUsed'), plant.partsUsed],
+        ],
+      },
+    ]
+    if (toList(plant.uses).length) {
+      blocks.push({ type: 'section', title: t('pdf.section.usesBenefits') })
+      blocks.push({ type: 'bullets', items: plant.uses })
+    }
+    if (plant.description) {
+      blocks.push({ type: 'section', title: t('pdf.section.description') })
+      blocks.push({ type: 'paragraph', text: plant.description })
+    }
+    if (toList(plant.activeCompounds).length) {
+      blocks.push({ type: 'section', title: t('pdf.section.activeCompounds') })
+      blocks.push({ type: 'bullets', items: plant.activeCompounds })
+    }
+    if (toList(plant.precautions).length) {
+      blocks.push({ type: 'section', title: t('pdf.section.precautions') })
+      blocks.push({ type: 'bullets', items: plant.precautions })
+    }
+    if (toList(plant.sideEffects).length) {
+      blocks.push({ type: 'section', title: t('pdf.section.sideEffects') })
+      blocks.push({ type: 'bullets', items: plant.sideEffects })
+    }
+    if (plant.storage) {
+      blocks.push({ type: 'section', title: t('pdf.section.storage') })
+      blocks.push({ type: 'paragraph', text: plant.storage })
+    }
+    if (Array.isArray(plant.remedies) && plant.remedies.length) {
+      blocks.push({ type: 'section', title: t('pdf.section.remedies') })
+      plant.remedies.forEach((remedy, index) => {
+        if (!remedy) return
+        const ingredients = Array.isArray(remedy.ingredients)
+          ? remedy.ingredients.join(', ')
+          : remedy.ingredients
+        blocks.push({
+          type: 'card',
+          title: `${index + 1}. ${remedy.name ?? t('remedies.fallbackName', { index: index + 1 })}`,
+          rows: [
+            [t('remedies.ingredients'), ingredients],
+            [t('remedies.preparation'), remedy.preparation],
+            [t('remedies.traditionalUse'), remedy.traditionalUse],
+            [t('remedies.precautions'), remedy.precautions],
+          ],
+        })
+      })
+    }
+    const stamp = new Date().toLocaleString(locale)
+    return renderIndicPdf({
+      appName: APP_NAME,
+      tagline: t('pdf.tagline'),
+      eyebrow: t('pdf.leafEyebrow'),
+      title: t('pdf.leafTitle'),
+      blocks,
+      imageUrl,
+      imageSectionTitle: t('pdf.section.uploadedImage'),
+      disclaimerTitle: t('pdf.disclaimerTitle'),
+      disclaimerText: disclaimerText ? `${t('disclaimer')} ${disclaimerText}` : t('disclaimer'),
+      footerLeft: t('pdf.footerEdu'),
+      footerCenter: `${t('pdf.footerGenerated', { app: APP_NAME })} · ${stamp}`,
+      formatPageFooter: (page, total) => t('pdf.footerPage', { page, total }),
+    })
+  }
+
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const ctx = createCtx(doc)
 
@@ -407,7 +499,72 @@ export function buildLeafReport({ plant = {}, result = {}, imageUrl, disclaimerT
   return finalize(doc)
 }
 
-export function buildTabletReport({ medicine = {}, result = {}, imageUrl, disclaimerText = null }) {
+export function buildTabletReport({
+  medicine = {},
+  result = {},
+  imageUrl,
+  disclaimerText = null,
+  t,
+  language = 'en',
+  locale,
+}) {
+  if (language && language !== 'en' && t) {
+    const blocks = [
+      {
+        type: 'meta',
+        rows: [
+          [t('pdf.meta.dateTime'), formatDate(result.analyzedAt)],
+          [t('pdf.meta.confidence'), formatConfidence(result.confidence)],
+          [t('pdf.meta.status'), result.status ? t(`result.status.${result.status}`) : null],
+          [t('pdf.meta.model'), result.model],
+          [t('pdf.meta.requestId'), result.id],
+        ],
+      },
+      { type: 'section', title: t('pdf.section.identifiedMedicine'), afterImage: true },
+      {
+        type: 'meta',
+        rows: [
+          [t('tabletResult.details'), medicine.name],
+          [t('tabletResult.category'), medicine.category],
+          [t('tabletResult.composition'), medicine.composition],
+          [t('tabletResult.manufacturer'), medicine.manufacturer],
+          [t('tabletResult.storage'), medicine.storage],
+        ],
+      },
+    ]
+    if (toList(medicine.uses).length) {
+      blocks.push({ type: 'section', title: t('pdf.section.uses') })
+      blocks.push({ type: 'bullets', items: medicine.uses })
+    }
+    if (toList(medicine.precautions).length) {
+      blocks.push({ type: 'section', title: t('pdf.section.precautions') })
+      blocks.push({ type: 'bullets', items: medicine.precautions })
+    }
+    if (toList(medicine.sideEffects).length) {
+      blocks.push({ type: 'section', title: t('pdf.section.sideEffects') })
+      blocks.push({ type: 'bullets', items: medicine.sideEffects })
+    }
+    if (medicine.description) {
+      blocks.push({ type: 'section', title: t('pdf.section.description') })
+      blocks.push({ type: 'paragraph', text: medicine.description })
+    }
+    const stamp = new Date().toLocaleString(locale)
+    return renderIndicPdf({
+      appName: APP_NAME,
+      tagline: t('pdf.tagline'),
+      eyebrow: t('pdf.tabletEyebrow'),
+      title: t('pdf.tabletTitle'),
+      blocks,
+      imageUrl,
+      imageSectionTitle: t('pdf.section.uploadedTabletImage'),
+      disclaimerTitle: t('pdf.disclaimerTitle'),
+      disclaimerText: disclaimerText ? `${t('disclaimer')} ${disclaimerText}` : t('disclaimer'),
+      footerLeft: t('pdf.footerEdu'),
+      footerCenter: `${t('pdf.footerGenerated', { app: APP_NAME })} · ${stamp}`,
+      formatPageFooter: (page, total) => t('pdf.footerPage', { page, total }),
+    })
+  }
+
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const ctx = createCtx(doc)
 
@@ -522,7 +679,67 @@ function extractedTextBlock(ctx, text, label = 'Extracted OCR Text') {
   ctx.y += height + 4
 }
 
-export function buildPrescriptionReport({ prescription = {}, imageUrl, disclaimerText = null }) {
+export function buildPrescriptionReport({
+  prescription = {},
+  imageUrl,
+  disclaimerText = null,
+  t,
+  language = 'en',
+  locale,
+  isHandwritten = false,
+}) {
+  if (language && language !== 'en' && t) {
+    const patient = prescription.patientAge
+      ? `${prescription.patientName} (${prescription.patientAge})`
+      : prescription.patientName
+    const blocks = [
+      {
+        type: 'meta',
+        rows: [
+          [t('pdf.meta.scanDateTime'), prescription.issuedDate],
+          [t('pdf.meta.rxNo'), prescription.prescriptionNumber],
+          [t('pdf.meta.patient'), patient],
+          [t('pdf.meta.doctor'), prescription.doctorName],
+          [t('pdf.meta.organization'), prescription.organization],
+          [t('pdf.meta.status'), prescription.status ? t(`result.status.${prescription.status}`) : null],
+        ],
+      },
+    ]
+    const meds = Array.isArray(prescription.medicines) ? prescription.medicines : []
+    if (meds.length) {
+      blocks.push({ type: 'section', title: t('pdf.section.medicineList'), afterImage: true })
+      meds.forEach((medicine, index) => {
+        const name = medicine.medicineName ?? t('rxResult.medicineNumber', { index: index + 1 })
+        blocks.push({
+          type: 'card',
+          title: `${index + 1}. ${name}`,
+          rows: [
+            [t('rxResult.tabletName'), name],
+            [t('rxResult.dosage'), medicine.dosage || t('rxResult.asPrescribed')],
+            [t('rxResult.usage'), getMedicineUsage(medicine, language)],
+            [t('rxResult.duration'), medicine.duration || t('rxResult.courseDuration')],
+            [t('rxResult.sideEffects'), getMedicineSideEffects(medicine, language)],
+          ],
+        })
+      })
+    }
+    const stamp = new Date().toLocaleString(locale)
+    return renderIndicPdf({
+      appName: APP_NAME,
+      tagline: t('pdf.tagline'),
+      eyebrow: isHandwritten ? t('pdf.hwRxEyebrow') : t('pdf.rxEyebrow'),
+      title: isHandwritten ? t('pdf.hwRxTitle') : t('pdf.rxTitle'),
+      blocks,
+      imageUrl,
+      imageSectionTitle: t('pdf.section.rxImage'),
+      disclaimerTitle: t('pdf.disclaimerTitle'),
+      disclaimerText: prescription.disclaimer ?? disclaimerText ?? t('disclaimer'),
+      footerLeft: t('pdf.footerEdu'),
+      footerCenter: `${t('pdf.footerGenerated', { app: APP_NAME })} · ${stamp}`,
+      formatPageFooter: (page, total) => t('pdf.footerPage', { page, total }),
+    })
+  }
+
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const ctx = createCtx(doc)
 
@@ -567,7 +784,22 @@ export function buildHandwrittenPrescriptionReport({
   prescription = {},
   imageUrl,
   disclaimerText = null,
+  t,
+  language = 'en',
+  locale,
 }) {
+  if (language && language !== 'en' && t) {
+    return buildPrescriptionReport({
+      prescription,
+      imageUrl,
+      disclaimerText,
+      t,
+      language,
+      locale,
+      isHandwritten: true,
+    })
+  }
+
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const ctx = createCtx(doc)
 

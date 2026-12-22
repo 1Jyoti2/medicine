@@ -7,8 +7,10 @@ import Field from '../components/AuthField.jsx'
 import { inputClassName } from '../components/authClassNames.js'
 import Button from '../components/Button.jsx'
 import ErrorMessage from '../components/ErrorMessage.jsx'
+import useLanguage from '../context/useLanguage.js'
 
 function ForgotPassword() {
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [error, setError] = useState(null)
@@ -18,11 +20,11 @@ function ForgotPassword() {
     setError(null)
 
     if (!email.trim()) {
-      setError('Please enter your email address.')
+      setError(t('auth.enterEmail'))
       return
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Enter a valid email address.')
+      setError(t('auth.emailInvalid'))
       return
     }
 
@@ -31,17 +33,17 @@ function ForgotPassword() {
 
   return (
     <AuthLayout
-      eyebrow="Password Recovery"
-      title="Forgot your password?"
-      subtitle="Enter the email associated with your account to set a new password."
+      eyebrow={t('auth.forgotEyebrow')}
+      title={t('auth.forgotTitle')}
+      subtitle={t('auth.forgotSubtitle')}
       footer={
         <>
-          Remembered it?{' '}
+          {t('auth.remembered')}{' '}
           <Link
             to="/login"
             className="font-semibold text-emerald-700 hover:text-emerald-800"
           >
-            Back to sign in
+            {t('auth.backToSignIn')}
           </Link>
         </>
       }
@@ -49,14 +51,14 @@ function ForgotPassword() {
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {error && <ErrorMessage message={error} onDismiss={() => setError(null)} />}
 
-        <Field label="Email address" error={null}>
+        <Field label={t('auth.email')} error={null}>
           {(id) => (
             <input
               id={id}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder={t('auth.emailPlaceholder')}
               className={inputClassName}
               autoComplete="email"
             />
@@ -64,7 +66,7 @@ function ForgotPassword() {
         </Field>
 
         <Button type="submit" size="lg" fullWidth icon={Mail}>
-          Continue
+          {t('auth.continue')}
         </Button>
       </form>
     </AuthLayout>

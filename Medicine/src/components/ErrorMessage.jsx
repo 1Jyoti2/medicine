@@ -1,6 +1,9 @@
 import { AlertCircle, X } from 'lucide-react'
 
+import useLanguage from '../context/useLanguage.js'
+
 function ErrorMessage({ message, onDismiss, className = '' }) {
+  const { t } = useLanguage()
   if (!message) return null
 
   return (
@@ -13,7 +16,7 @@ function ErrorMessage({ message, onDismiss, className = '' }) {
       {onDismiss && (
         <button
           type="button"
-          aria-label="Dismiss error"
+          aria-label={t('common.dismissError')}
           onClick={onDismiss}
           className="rounded-md p-1 text-rose-500 transition-colors hover:bg-rose-100 hover:text-rose-700"
         >

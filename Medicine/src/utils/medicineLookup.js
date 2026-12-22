@@ -214,8 +214,23 @@ export const MEDICINE_INFO_MAP = {
   },
 }
 
-export function getMedicineUsage(medicine) {
-  if (!medicine) return 'As prescribed by physician'
+import { localizedFallbacks } from '../data/localizedMedicines.js'
+
+export function getMedicineUsage(medicine, language = 'en') {
+  if (!medicine) {
+    return localizedFallbacks.asPrescribedByPhysician[language] ?? 'As prescribed by physician'
+  }
+
+  const rawName = (medicine.medicineName || medicine.name || '').toLowerCase().replace(/[^a-z0-9]/g, ' ')
+  if (language && language !== 'en') {
+    for (const [key, langs] of Object.entries(localizedFallbacks.rxUsageMap)) {
+      const cleanKey = key.replace(/_/g, ' ')
+      if ((rawName.includes(cleanKey) || cleanKey.includes(rawName)) && langs[language]?.usage) {
+        return langs[language].usage
+      }
+    }
+  }
+
   if (medicine.usage && typeof medicine.usage === 'string' && medicine.usage.trim()) {
     return medicine.usage
   }
@@ -226,7 +241,6 @@ export function getMedicineUsage(medicine) {
     return medicine.uses
   }
 
-  const rawName = (medicine.medicineName || medicine.name || '').toLowerCase().replace(/[^a-z0-9]/g, ' ')
   for (const [key, info] of Object.entries(MEDICINE_INFO_MAP)) {
     const cleanKey = key.replace(/_/g, ' ')
     if (rawName.includes(cleanKey) || cleanKey.includes(rawName)) {
@@ -234,11 +248,27 @@ export function getMedicineUsage(medicine) {
     }
   }
 
-  return 'Treatment as indicated by consulting physician'
+  return localizedFallbacks.usageDefault[language] ?? 'Treatment as indicated by consulting physician'
 }
 
-export function getMedicineSideEffects(medicine) {
-  if (!medicine) return 'None specifically reported; consult physician if symptoms occur'
+export function getMedicineSideEffects(medicine, language = 'en') {
+  if (!medicine) {
+    return (
+      localizedFallbacks.noSideEffects[language] ??
+      'None specifically reported; consult physician if symptoms occur'
+    )
+  }
+
+  const rawName = (medicine.medicineName || medicine.name || '').toLowerCase().replace(/[^a-z0-9]/g, ' ')
+  if (language && language !== 'en') {
+    for (const [key, langs] of Object.entries(localizedFallbacks.rxUsageMap)) {
+      const cleanKey = key.replace(/_/g, ' ')
+      if ((rawName.includes(cleanKey) || cleanKey.includes(rawName)) && langs[language]?.sideEffects) {
+        return langs[language].sideEffects
+      }
+    }
+  }
+
   if (medicine.sideEffects && Array.isArray(medicine.sideEffects) && medicine.sideEffects.length > 0) {
     return medicine.sideEffects.join(', ')
   }
@@ -252,7 +282,6 @@ export function getMedicineSideEffects(medicine) {
     return medicine.side_effects
   }
 
-  const rawName = (medicine.medicineName || medicine.name || '').toLowerCase().replace(/[^a-z0-9]/g, ' ')
   for (const [key, info] of Object.entries(MEDICINE_INFO_MAP)) {
     const cleanKey = key.replace(/_/g, ' ')
     if (rawName.includes(cleanKey) || cleanKey.includes(rawName)) {
@@ -260,5 +289,8 @@ export function getMedicineSideEffects(medicine) {
     }
   }
 
-  return 'Mild drowsiness, nausea, or dizziness (consult physician if symptoms persist)'
+  return (
+    localizedFallbacks.sideEffectsDefault[language] ??
+    'Mild drowsiness, nausea, or dizziness (consult physician if symptoms persist)'
+  )
 }

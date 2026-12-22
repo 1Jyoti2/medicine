@@ -1,18 +1,24 @@
 import { Mic, MicOff } from 'lucide-react'
 
+import useLanguage from '../context/useLanguage.js'
+
 function VoiceButton({
   active = false,
   onToggle,
   disabled = false,
-  label = 'Voice input',
-  listeningLabel = 'Listening…',
+  label,
+  listeningLabel,
   className = '',
 }) {
+  const { t } = useLanguage()
+  const resolvedLabel = label ?? t('common.voiceInput')
+  const resolvedListening = listeningLabel ?? t('common.listening')
+
   return (
     <div className={`relative ${className}`}>
       <button
         type="button"
-        aria-label={active ? listeningLabel : label}
+        aria-label={active ? resolvedListening : resolvedLabel}
         aria-pressed={active}
         disabled={disabled}
         onClick={() => onToggle?.(!active)}
@@ -44,7 +50,7 @@ function VoiceButton({
 
       {active && (
         <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-[0.65rem] font-semibold tracking-wide text-white shadow-lg">
-          {listeningLabel}
+          {resolvedListening}
         </span>
       )}
     </div>

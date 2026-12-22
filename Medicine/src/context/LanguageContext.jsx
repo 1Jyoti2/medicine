@@ -1,10 +1,17 @@
-import { createContext, useCallback, useMemo, useState } from 'react'
+import { createContext, useCallback, useEffect, useMemo, useState } from 'react'
 
 import translations from '../data/translations.js'
 
 const LanguageContext = createContext(null)
 
 const STORAGE_KEY = 'medleaf-lang'
+
+const LOCALE_MAP = {
+  en: 'en-IN',
+  kn: 'kn-IN',
+  hi: 'hi-IN',
+  ml: 'ml-IN',
+}
 
 function getInitialLanguage() {
   try {
@@ -19,6 +26,10 @@ function getInitialLanguage() {
 export function LanguageProvider({ children }) {
   const [language, setLanguage] = useState(getInitialLanguage)
 
+  useEffect(() => {
+    document.documentElement.lang = language
+  }, [language])
+
   const changeLanguage = useCallback((code) => {
     if (translations[code]) {
       setLanguage(code)
@@ -32,13 +43,21 @@ export function LanguageProvider({ children }) {
   }, [])
 
   const t = useCallback(
-    (key) => translations[language]?.[key] ?? translations.en[key] ?? key,
+    (key, vars) => {
+      const template = translations[language]?.[key] ?? translations.en[key] ?? key
+      if (!vars || typeof template !== 'string') return template
+      return template.replace(/\{(\w+)\}/g, (_, name) =>
+        vars[name] != null ? String(vars[name]) : `{${name}}`,
+      )
+    },
     [language],
   )
 
+  const locale = LOCALE_MAP[language] ?? 'en-IN'
+
   const value = useMemo(
-    () => ({ language, changeLanguage, t }),
-    [language, changeLanguage, t],
+    () => ({ language, locale, changeLanguage, t }),
+    [language, locale, changeLanguage, t],
   )
 
   return (

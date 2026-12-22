@@ -8,6 +8,8 @@ import {
   Pill,
 } from 'lucide-react'
 
+import useLanguage from '../context/useLanguage.js'
+import { localizeHistoryName } from '../utils/localize.js'
 import ConfidenceBar from './ConfidenceBar.jsx'
 import EmptyState from './EmptyState.jsx'
 
@@ -29,7 +31,7 @@ const typeStyles = {
   },
 }
 
-function HistoryThumb({ row, size = 'md' }) {
+function HistoryThumb({ row, displayName, size = 'md' }) {
   const [failed, setFailed] = useState(false)
   const style = typeStyles[row.type] ?? typeStyles.Tablet
   const { Icon } = style
@@ -51,29 +53,29 @@ function HistoryThumb({ row, size = 'md' }) {
   return (
     <img
       src={row.imageUrl}
-      alt={row.name}
+      alt={displayName}
       onError={() => setFailed(true)}
       className={`${sizeClasses} shrink-0 ${rounded} object-cover ring-1 ring-slate-200`}
     />
   )
 }
 
-function TypeBadge({ type }) {
+function TypeBadge({ type, label }) {
   const style = typeStyles[type] ?? typeStyles.Tablet
   return (
     <span
       className={`rounded-full px-2.5 py-1 text-xs font-semibold ${style.badge}`}
     >
-      {type}
+      {label}
     </span>
   )
 }
 
-function HandwrittenBadge() {
+function HandwrittenBadge({ label }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
       <PenLine className="size-3" />
-      Handwritten
+      {label}
     </span>
   )
 }
@@ -88,12 +90,25 @@ function ConfidenceCell({ confidence }) {
 function HistoryTable({
   rows = [],
   onView,
-  emptyTitle = 'No history found',
-  emptyDescription = 'Your detection and prescription records will appear here once you use the scanner.',
+  emptyTitle,
+  emptyDescription,
   className = '',
 }) {
+  const { language, t } = useLanguage()
+
   if (rows.length === 0) {
-    return <EmptyState title={emptyTitle} description={emptyDescription} />
+    return (
+      <EmptyState
+        title={emptyTitle ?? t('history.emptyDefaultTitle')}
+        description={emptyDescription ?? t('history.emptyDefaultDesc')}
+      />
+    )
+  }
+
+  const getTypeLabel = (type) => {
+    const key = `history.filter.${type}`
+    const translated = t(key)
+    return translated === key ? type : translated
   }
 
   return (
@@ -101,117 +116,127 @@ function HistoryTable({
       <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <caption className="sr-only">Detection and prescription history</caption>
+            <caption className="sr-only">{t('history.caption')}</caption>
             <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th scope="col" className="px-5 py-3 font-semibold">
-                  Date
+                  {t('history.col.date')}
                 </th>
                 <th scope="col" className="px-5 py-3 font-semibold">
-                  Type
+                  {t('history.col.type')}
                 </th>
                 <th scope="col" className="px-5 py-3 font-semibold">
-                  Image
+                  {t('history.col.image')}
                 </th>
                 <th scope="col" className="px-5 py-3 font-semibold">
-                  Detected Name
+                  {t('history.col.name')}
                 </th>
                 <th scope="col" className="px-5 py-3 font-semibold">
-                  Confidence
+                  {t('history.col.confidence')}
                 </th>
                 <th scope="col" className="px-5 py-3 text-right font-semibold">
-                  Action
+                  {t('history.col.action')}
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {rows.map((row) => (
-                <tr
-                  key={row.id}
-                  onClick={() => onView?.(row)}
-                  className="cursor-pointer transition-colors hover:bg-slate-50/70"
-                >
-                  <td className="px-5 py-4 whitespace-nowrap text-slate-600">
-                    {row.date}
-                  </td>
-                  <td className="px-5 py-4">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <TypeBadge type={row.type} />
-                      {row.handwritten && <HandwrittenBadge />}
-                    </div>
-                  </td>
-                  <td className="px-5 py-4">
-                    <HistoryThumb row={row} />
-                  </td>
-                  <td className="px-5 py-4">
-                    <p className="font-medium text-slate-800">{row.name}</p>
-                    {row.handwritten && row.doctorName && (
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {row.doctorName}
-                      </p>
-                    )}
-                  </td>
-                  <td className="px-5 py-4">
-                    <ConfidenceCell confidence={row.confidence} />
-                  </td>
-                  <td className="px-5 py-4">
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        aria-label={`View ${row.name}`}
-                        onClick={() => onView?.(row)}
-                        className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-emerald-50 hover:text-emerald-700"
-                      >
-                        <Eye className="size-3.5" />
-                        View
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {rows.map((row) => {
+                const displayName = localizeHistoryName(row, language)
+                return (
+                  <tr
+                    key={row.id}
+                    onClick={() => onView?.(row)}
+                    className="cursor-pointer transition-colors hover:bg-slate-50/70"
+                  >
+                    <td className="px-5 py-4 whitespace-nowrap text-slate-600">
+                      {row.date}
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <TypeBadge type={row.type} label={getTypeLabel(row.type)} />
+                        {row.handwritten && (
+                          <HandwrittenBadge label={t('history.handwritten')} />
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-5 py-4">
+                      <HistoryThumb row={row} displayName={displayName} />
+                    </td>
+                    <td className="px-5 py-4">
+                      <p className="font-medium text-slate-800">{displayName}</p>
+                      {row.handwritten && row.doctorName && (
+                        <p className="mt-0.5 text-xs text-slate-500">
+                          {row.doctorName}
+                        </p>
+                      )}
+                    </td>
+                    <td className="px-5 py-4">
+                      <ConfidenceCell confidence={row.confidence} />
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          aria-label={t('history.viewAria', { name: displayName })}
+                          onClick={() => onView?.(row)}
+                          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-emerald-50 hover:text-emerald-700"
+                        >
+                          <Eye className="size-3.5" />
+                          {t('history.view')}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
       </div>
 
       <ul className="space-y-4 md:hidden">
-        {rows.map((row) => (
-          <li key={row.id}>
-            <button
-              type="button"
-              onClick={() => onView?.(row)}
-              className="flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition-colors duration-300 hover:border-emerald-300"
-            >
-              <HistoryThumb row={row} size="lg" />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="truncate font-semibold text-slate-800">
-                    {row.name}
-                  </p>
-                  <TypeBadge type={row.type} />
-                  {row.handwritten && <HandwrittenBadge />}
+        {rows.map((row) => {
+          const displayName = localizeHistoryName(row, language)
+          return (
+            <li key={row.id}>
+              <button
+                type="button"
+                onClick={() => onView?.(row)}
+                className="flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition-colors duration-300 hover:border-emerald-300"
+              >
+                <HistoryThumb row={row} displayName={displayName} size="lg" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="truncate font-semibold text-slate-800">
+                      {displayName}
+                    </p>
+                    <TypeBadge type={row.type} label={getTypeLabel(row.type)} />
+                    {row.handwritten && (
+                      <HandwrittenBadge label={t('history.handwritten')} />
+                    )}
+                  </div>
+                  {row.handwritten && row.doctorName && (
+                    <p className="mt-1 truncate text-xs text-slate-500">
+                      {row.doctorName}
+                    </p>
+                  )}
+                  <p className="mt-1 text-xs text-slate-500">{row.date}</p>
+                  {typeof row.confidence === 'number' ? (
+                    <ConfidenceBar value={row.confidence} className="mt-2 w-32" />
+                  ) : (
+                    <span className="mt-1 block text-xs text-slate-400">
+                      {t('history.noConfidence')}
+                    </span>
+                  )}
                 </div>
-                {row.handwritten && row.doctorName && (
-                  <p className="mt-1 truncate text-xs text-slate-500">
-                    {row.doctorName}
-                  </p>
-                )}
-                <p className="mt-1 text-xs text-slate-500">{row.date}</p>
-                {typeof row.confidence === 'number' ? (
-                  <ConfidenceBar value={row.confidence} className="mt-2 w-32" />
-                ) : (
-                  <span className="mt-1 block text-xs text-slate-400">
-                    No confidence score
-                  </span>
-                )}
-              </div>
-              <ChevronRight
-                aria-hidden
-                className="size-5 shrink-0 text-slate-300"
-              />
-            </button>
-          </li>
-        ))}
+                <ChevronRight
+                  aria-hidden
+                  className="size-5 shrink-0 text-slate-300"
+                />
+              </button>
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

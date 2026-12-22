@@ -1,4 +1,7 @@
+import useLanguage from '../context/useLanguage.js'
+
 function ConfidenceBar({ value = 0, label, className = '' }) {
+  const { t } = useLanguage()
   const clamped = Math.max(0, Math.min(100, value))
   const level =
     clamped >= 80 ? 'bg-emerald-500' : clamped >= 50 ? 'bg-amber-500' : 'bg-rose-500'
@@ -19,7 +22,7 @@ function ConfidenceBar({ value = 0, label, className = '' }) {
       )}
       <div
         role="progressbar"
-        aria-label={label ?? 'Confidence'}
+        aria-label={label ?? t('result.confidence.label')}
         aria-valuenow={Math.round(clamped)}
         aria-valuemin={0}
         aria-valuemax={100}

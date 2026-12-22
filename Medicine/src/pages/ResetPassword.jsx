@@ -7,6 +7,7 @@ import { inputClassName } from '../components/authClassNames.js'
 import Button from '../components/Button.jsx'
 import ErrorMessage from '../components/ErrorMessage.jsx'
 import useAuth from '../context/useAuth.js'
+import useLanguage from '../context/useLanguage.js'
 
 function PasswordField({
   id,
@@ -58,6 +59,7 @@ function PasswordField({
 }
 
 function ResetPassword() {
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const location = useLocation()
   const { resetPassword } = useAuth()
@@ -75,15 +77,15 @@ function ResetPassword() {
   function validate(field) {
     const nextErrors = {}
     if (field === 'password' || field === 'all') {
-      if (!password) nextErrors.password = 'Enter your password.'
+      if (!password) nextErrors.password = t('auth.enterPassword')
       else if (password.length < 8)
-        nextErrors.password = 'Password must be at least 8 characters.'
+        nextErrors.password = t('auth.passwordMin8')
     }
     if (field === 'confirmPassword' || field === 'all') {
       if (!confirmPassword)
-        nextErrors.confirmPassword = 'Confirm your password.'
+        nextErrors.confirmPassword = t('auth.enterConfirmPassword')
       else if (password !== confirmPassword)
-        nextErrors.confirmPassword = 'Passwords do not match.'
+        nextErrors.confirmPassword = t('auth.passwordsMismatch')
     }
     setErrors(nextErrors)
   }
@@ -112,8 +114,7 @@ function ResetPassword() {
       navigate('/login', {
         replace: true,
         state: {
-          message:
-            'Password reset successfully. Please sign in with your new password.',
+          message: t('auth.resetSuccess'),
         },
       })
     }, 700)
@@ -121,14 +122,14 @@ function ResetPassword() {
 
   return (
     <AuthLayout
-      title="Reset Password"
-      subtitle="Set a new password for your account."
+      title={t('auth.resetTitle')}
+      subtitle={t('auth.resetSubtitle')}
       footer={
         <Link
           to="/login"
           className="font-semibold text-emerald-700 hover:text-emerald-800"
         >
-          Back to sign in
+          {t('auth.backToSignIn')}
         </Link>
       }
     >
@@ -142,24 +143,24 @@ function ResetPassword() {
 
         <PasswordField
           id="password"
-          label="Password"
+          label={t('auth.password')}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           onBlur={() => validate('password')}
-          placeholder="Enter password"
+          placeholder={t('auth.password')}
           error={errors.password}
-          toggleLabel="Toggle password visibility"
+          toggleLabel={t('auth.togglePassword')}
         />
 
         <PasswordField
           id="confirm-password"
-          label="Confirm Password"
+          label={t('auth.confirmPassword')}
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           onBlur={() => validate('confirmPassword')}
-          placeholder="Confirm password"
+          placeholder={t('auth.confirmPassword')}
           error={errors.confirmPassword}
-          toggleLabel="Toggle confirm password visibility"
+          toggleLabel={t('auth.togglePassword')}
         />
 
         <Button
@@ -170,7 +171,7 @@ function ResetPassword() {
           loading={resetting}
           disabled={!canSubmit}
         >
-          {resetting ? 'Resetting…' : 'Reset Password'}
+          {resetting ? t('auth.resetting') : t('auth.resetTitle')}
         </Button>
       </form>
     </AuthLayout>

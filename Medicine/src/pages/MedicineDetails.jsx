@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 
+import useLanguage from '../context/useLanguage.js'
 import Button from '../components/Button.jsx'
 import BackButton from '../components/BackButton.jsx'
 import Card from '../components/Card.jsx'
@@ -17,6 +18,7 @@ import EmptyState from '../components/EmptyState.jsx'
 import LoadingSpinner from '../components/LoadingSpinner.jsx'
 import SectionHeader from '../components/SectionHeader.jsx'
 import { getMedicineDetails } from '../services/api.js'
+import { localizeMedicine } from '../utils/localize.js'
 
 function MedicineImage({ imageUrl, name }) {
   const [failed, setFailed] = useState(false)
@@ -70,6 +72,7 @@ function ItemList({ items, dotClass }) {
 }
 
 function MedicineDetails() {
+  const { language, t } = useLanguage()
   const { name } = useParams()
   const [request, setRequest] = useState({
     name: null,
@@ -86,7 +89,7 @@ function MedicineDetails() {
         if (!response.success) {
           setRequest({
             name,
-            error: response.message ?? 'Medicine details could not be found.',
+            error: response.message ?? t('medicineDetails.notFoundDesc'),
             medicine: null,
           })
         } else {
@@ -97,7 +100,7 @@ function MedicineDetails() {
         if (!active) return
         setRequest({
           name,
-          error: 'Unable to load medicine details. Please try again later.',
+          error: t('medicineDetails.loadError'),
           medicine: null,
         })
       })
@@ -105,14 +108,14 @@ function MedicineDetails() {
     return () => {
       active = false
     }
-  }, [name])
+  }, [name, t])
 
   const isLoading = request.name !== name
 
   if (isLoading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center px-4">
-        <LoadingSpinner size="lg" label="Loading medicine details…" />
+        <LoadingSpinner size="lg" label={t('medicineDetails.loading')} />
       </div>
     )
   }
@@ -122,11 +125,11 @@ function MedicineDetails() {
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
         <EmptyState
           icon={Pill}
-          title="Medicine not found"
+          title={t('medicineDetails.notFoundTitle')}
           description={request.error}
           action={
             <Button to="/" variant="outline">
-              Back to Home
+              {t('common.backToHome')}
             </Button>
           }
         />
@@ -134,7 +137,7 @@ function MedicineDetails() {
     )
   }
 
-  const medicine = request.medicine
+  const medicine = localizeMedicine(request.medicine, language)
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
@@ -142,7 +145,7 @@ function MedicineDetails() {
 
       <div className="mb-10">
         <SectionHeader
-          eyebrow="Medicine Guide"
+          eyebrow={t('medicineDetails.eyebrow')}
           title={medicine.name}
           subtitle={`${medicine.genericName} · ${medicine.category}`}
         />
@@ -153,7 +156,7 @@ function MedicineDetails() {
           <MedicineImage imageUrl={medicine.imageUrl} name={medicine.name} />
           <div className="flex flex-col p-6 sm:p-8">
             <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
-              Pharmaceutical Tablet
+              {t('medicineDetails.badge')}
             </span>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">
               {medicine.name}
@@ -164,7 +167,9 @@ function MedicineDetails() {
 
             {medicine.composition && (
               <p className="mt-2 text-xs font-medium text-slate-500">
-                Composition: {medicine.composition}
+                {t('medicineDetails.compositionPrefix', {
+                  composition: medicine.composition,
+                })}
               </p>
             )}
 
@@ -174,22 +179,28 @@ function MedicineDetails() {
 
             <div className="mt-6 flex flex-wrap gap-2">
               <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
-                Category: {medicine.category}
+                {t('medicineDetails.categoryPrefix', {
+                  category: medicine.category,
+                })}
               </span>
               <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
-                Strength: {medicine.dosage}
+                {t('medicineDetails.strengthPrefix', {
+                  dosage: medicine.dosage,
+                })}
               </span>
               <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
-                By {medicine.manufacturer}
+                {t('medicineDetails.byPrefix', {
+                  manufacturer: medicine.manufacturer,
+                })}
               </span>
             </div>
 
             <div className="mt-auto flex flex-wrap gap-3 pt-6">
               <Button to="/tablet-detection" icon={ScanLine}>
-                Try Tablet Detection
+                {t('medicineDetails.tryDetection')}
               </Button>
               <Button to="/" variant="outline">
-                Back to Home
+                {t('common.backToHome')}
               </Button>
             </div>
           </div>
@@ -198,7 +209,7 @@ function MedicineDetails() {
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <SectionCard
-          title="Uses"
+          title={t('medicineDetails.uses')}
           icon={Sparkles}
           iconClasses="bg-sky-100 text-sky-700"
         >
@@ -206,28 +217,27 @@ function MedicineDetails() {
         </SectionCard>
 
         <SectionCard
-          title="Dosage Information"
+          title={t('medicineDetails.dosageInfo')}
           icon={ClipboardList}
           iconClasses="bg-violet-100 text-violet-700"
         >
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between gap-4">
-              <dt className="text-slate-500">Typical strength</dt>
+              <dt className="text-slate-500">{t('medicineDetails.typicalStrength')}</dt>
               <dd className="font-medium text-slate-800">{medicine.dosage}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-slate-500">Form</dt>
-              <dd className="font-medium text-slate-800">Tablet</dd>
+              <dt className="text-slate-500">{t('medicineDetails.form')}</dt>
+              <dd className="font-medium text-slate-800">{t('common.tabletForm')}</dd>
             </div>
           </dl>
           <p className="mt-4 rounded-xl bg-violet-50 px-3.5 py-2.5 text-xs leading-relaxed text-violet-800">
-            Always take exactly as prescribed by your healthcare provider. Never
-            exceed the recommended dose.
+            {t('medicineDetails.dosageNote')}
           </p>
         </SectionCard>
 
         <SectionCard
-          title="Precautions"
+          title={t('medicineDetails.precautions')}
           icon={ShieldAlert}
           iconClasses="bg-amber-100 text-amber-700"
         >
@@ -235,7 +245,7 @@ function MedicineDetails() {
         </SectionCard>
 
         <SectionCard
-          title="Side Effects"
+          title={t('medicineDetails.sideEffects')}
           icon={Pill}
           iconClasses="bg-rose-100 text-rose-700"
         >
@@ -243,7 +253,7 @@ function MedicineDetails() {
         </SectionCard>
 
         <SectionCard
-          title="Storage"
+          title={t('medicineDetails.storage')}
           icon={Archive}
           iconClasses="bg-teal-100 text-teal-700"
           className="md:col-span-2"

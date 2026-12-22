@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { AlertCircle, Check, FileDown } from 'lucide-react'
 
+import useLanguage from '../context/useLanguage.js'
 import LoadingSpinner from './LoadingSpinner.jsx'
 
 function DownloadPdfButton({
   onGenerate,
   fileName = 'Report.pdf',
-  label = 'Download PDF Report',
+  label,
   className = '',
 }) {
+  const { t } = useLanguage()
   const [status, setStatus] = useState('idle')
 
   async function handleClick() {
@@ -26,6 +28,7 @@ function DownloadPdfButton({
   }
 
   const isBusy = status === 'loading'
+  const resolvedLabel = label ?? t('pdf.download')
 
   return (
     <button
@@ -46,12 +49,12 @@ function DownloadPdfButton({
       )}
       <span>
         {status === 'loading'
-          ? 'Generating PDF…'
+          ? t('pdf.generating')
           : status === 'success'
-            ? 'Report downloaded'
+            ? t('pdf.downloaded')
             : status === 'error'
-              ? 'Download failed'
-              : label}
+              ? t('pdf.failed')
+              : resolvedLabel}
       </span>
     </button>
   )

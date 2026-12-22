@@ -55,9 +55,7 @@ function DetectionPage({
       setIsLoading(false)
 
       if (!response.success) {
-        reportError(
-          response.message ?? 'Unable to analyze the image. Please try again.',
-        )
+        reportError(response.message ?? t('detect.errorAnalyze'))
         return
       }
 
@@ -65,9 +63,7 @@ function DetectionPage({
       navigate(resultPath, { state: { response, imageUrl } })
     } catch {
       setIsLoading(false)
-      reportError(
-        'Something went wrong while analyzing the image. Please try again.',
-      )
+      reportError(t('detect.errorGeneric'))
     }
   }
 

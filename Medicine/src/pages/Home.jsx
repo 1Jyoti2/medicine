@@ -145,11 +145,11 @@ function HeroVisual() {
           <div className="relative z-10 flex items-center justify-between pb-3 border-b border-slate-800/80">
             <div className="flex items-center gap-2 rounded-md bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold tracking-widest text-emerald-300 backdrop-blur">
               <span className="size-1.5 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,1)]" />
-              {t('hero.visual.scanning')} • MULTI-TARGET
+              {t('hero.visual.scanning')} • {t('hero.visual.multiTarget')}
             </div>
             <div className="flex items-center gap-1 text-[10px] font-mono text-slate-400">
               <span className="size-1.5 rounded-full bg-emerald-500" />
-              <span>3/3 ONLINE</span>
+              <span>{t('hero.visual.online')}</span>
             </div>
           </div>
 
@@ -173,7 +173,7 @@ function HeroVisual() {
                 <Leaf className="size-8 sm:size-9 text-emerald-400 drop-shadow-[0_0_12px_rgba(52,211,153,0.8)]" />
               </div>
               <span className="mt-2 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                Leaf
+                {t('hero.visual.leafLabel')}
               </span>
               <span className="mt-0.5 rounded bg-emerald-400/20 px-1.5 py-0.2 text-[9px] font-mono font-bold text-emerald-200">
                 98.6%
@@ -198,7 +198,7 @@ function HeroVisual() {
                 <Pill className="size-8 sm:size-9 text-sky-400 drop-shadow-[0_0_12px_rgba(56,189,248,0.8)]" />
               </div>
               <span className="mt-2 text-[10px] font-bold uppercase tracking-wider text-sky-300">
-                Tablet
+                {t('hero.visual.tabletLabel')}
               </span>
               <span className="mt-0.5 rounded bg-sky-400/20 px-1.5 py-0.2 text-[9px] font-mono font-bold text-sky-200">
                 97.4%
@@ -223,7 +223,7 @@ function HeroVisual() {
                 <FileText className="size-8 sm:size-9 text-violet-400 drop-shadow-[0_0_12px_rgba(167,139,250,0.8)]" />
               </div>
               <span className="mt-2 text-[10px] font-bold uppercase tracking-wider text-violet-300">
-                Rx OCR
+                {t('hero.visual.rxOcrLabel')}
               </span>
               <span className="mt-0.5 rounded bg-violet-400/20 px-1.5 py-0.2 text-[9px] font-mono font-bold text-violet-200">
                 99.1%
@@ -235,12 +235,12 @@ function HeroVisual() {
           <div className="relative z-10 flex items-center justify-between pt-2.5 border-t border-slate-800/80 text-[10px] font-mono text-slate-400">
             <span className="text-emerald-400">
               {activeTab === 0
-                ? 'SCAN: Stephania / Flora Active'
+                ? t('hero.visual.scanLeaf')
                 : activeTab === 1
-                  ? 'SCAN: Paracetamol 500mg Match'
-                  : 'SCAN: Clinical Text Parsed'}
+                  ? t('hero.visual.scanTablet')
+                  : t('hero.visual.scanRx')}
             </span>
-            <span className="text-slate-500">OOD: VALID</span>
+            <span className="text-slate-500">{t('hero.visual.oodValid')}</span>
           </div>
 
           {/* Background Grid Pattern */}
